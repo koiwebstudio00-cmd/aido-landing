@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --color-navy: #0D1B4B;
+  --color-blue-primary: #4A6CF7;
+  --color-blue-sky-light: #A8D8FF;
+  --color-blue-sky-bright: #5BBFFF;
+  --color-bg-light: #F5F5F2;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-navy);
+  background-color: #FFFFFF;
+  overflow-x: hidden;
+}
+
+/* Custom Utilities for specific shapes */
+.clip-mountain {
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
