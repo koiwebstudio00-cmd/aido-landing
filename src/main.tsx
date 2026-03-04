@@ -5,12 +5,19 @@ import App from './App.tsx';
 import './index.css';
 import 'lenis/dist/lenis.css';
 
-// Initialize Lenis smooth scrolling
+// ─── Initialize Lenis smooth scrolling ──────────────────────────
 const lenis = new Lenis({
   duration: 1.2,
   easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
   smoothWheel: true,
 });
+
+// Expose Lenis instance globally so components (e.g. Preloader)
+// can lock/unlock scroll without prop drilling.
+(window as any).__lenis = lenis;
+
+// Start locked — the Preloader will unlock when done.
+lenis.stop();
 
 function raf(time: number) {
   lenis.raf(time);
@@ -18,6 +25,7 @@ function raf(time: number) {
 }
 requestAnimationFrame(raf);
 
+// ─── Render ─────────────────────────────────────────────────────
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
