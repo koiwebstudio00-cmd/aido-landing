@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   MessageSquare,
   Calendar,
@@ -15,7 +15,9 @@ import {
   Menu,
   X,
   CheckCircle2,
-  Users
+  Users,
+  Bell,
+  AlertCircle
 } from 'lucide-react';
 
 // --- Components ---
@@ -124,6 +126,134 @@ const DecorativeVLines = ({ className = "" }: { className?: string }) => (
     <div className="absolute top-0 left-1/2 w-[1px] h-[500px] bg-gradient-to-b from-blue-300 to-transparent rotate-[35deg] origin-top"></div>
   </div>
 );
+
+// --- Notification Stack ---
+
+const notifications = [
+  {
+    id: 1,
+    icon: CheckCircle2,
+    iconBg: "bg-green-100",
+    iconColor: "text-green-600",
+    title: "Turno confirmado",
+    desc: "María López — Lunes 14:00",
+    accent: "border-l-green-400",
+  },
+  {
+    id: 2,
+    icon: Bell,
+    iconBg: "bg-blue-100",
+    iconColor: "text-blue-600",
+    title: "Recordatorio enviado",
+    desc: "Carlos Ruiz — Mañana 09:30",
+    accent: "border-l-blue-400",
+  },
+  {
+    id: 3,
+    icon: Calendar,
+    iconBg: "bg-purple-100",
+    iconColor: "text-purple-600",
+    title: "Turno reprogramado",
+    desc: "Ana García — Miércoles 16:00",
+    accent: "border-l-purple-400",
+  },
+  {
+    id: 4,
+    icon: AlertCircle,
+    iconBg: "bg-amber-100",
+    iconColor: "text-amber-600",
+    title: "Cancelación gestionada",
+    desc: "Hueco cubierto automáticamente",
+    accent: "border-l-amber-400",
+  },
+  {
+    id: 5,
+    icon: MessageSquare,
+    iconBg: "bg-sky-100",
+    iconColor: "text-sky-600",
+    title: "Nuevo mensaje recibido",
+    desc: "AIDO respondió en 3 segundos",
+    accent: "border-l-sky-400",
+  },
+];
+
+const NotificationStack = () => {
+  const [visibleCount, setVisibleCount] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setVisibleCount((prev) => {
+        if (prev >= notifications.length) {
+          // Reset after a brief pause showing all
+          return 0;
+        }
+        return prev + 1;
+      });
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const visibleNotifications = notifications.slice(0, visibleCount);
+
+  return (
+    <div className="bg-gray-100 rounded-[30px] p-6 md:p-8 aspect-square flex flex-col justify-center relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-white"></div>
+
+      {/* Header */}
+      <div className="relative z-10 mb-4">
+        <div className="flex items-center gap-2 mb-1">
+          <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+          <span className="text-xs font-semibold text-gray-500 uppercase tracking-widest">AIDO activo</span>
+        </div>
+        <p className="text-sm text-gray-400">Notificaciones del sistema</p>
+      </div>
+
+      {/* Notification cards stack */}
+      <div className="relative z-10 flex flex-col gap-3 min-h-[280px]">
+        <AnimatePresence mode="popLayout">
+          {visibleNotifications.map((notif, idx) => {
+            const Icon = notif.icon;
+            return (
+              <motion.div
+                key={notif.id}
+                layout
+                initial={{ opacity: 0, y: 40, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9, y: -20 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 350,
+                  damping: 30,
+                  delay: idx === visibleCount - 1 ? 0.05 : 0,
+                }}
+                className={`bg-white rounded-xl p-4 shadow-md border-l-4 ${notif.accent} flex items-center gap-3`}
+              >
+                <div className={`w-9 h-9 rounded-full ${notif.iconBg} ${notif.iconColor} flex items-center justify-center shrink-0`}>
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-navy truncate">{notif.title}</p>
+                  <p className="text-xs text-gray-400 truncate">{notif.desc}</p>
+                </div>
+                <span className="text-[10px] text-gray-300 font-mono shrink-0">ahora</span>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
+
+        {visibleCount === 0 && (
+          <div className="flex items-center justify-center h-[280px]">
+            <div className="flex flex-col items-center gap-2 text-gray-300">
+              <Bell className="w-8 h-8 animate-pulse" />
+              <span className="text-sm font-medium">Esperando actividad...</span>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
 
 // --- Main App ---
 
@@ -510,30 +640,7 @@ export default function App() {
           </FadeIn>
 
           <FadeIn delay={0.3}>
-            <div className="bg-gray-100 rounded-[30px] p-8 aspect-square flex items-center justify-center relative overflow-hidden">
-              {/* Abstract visual representation of "Peace of mind" / "Order" */}
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-white"></div>
-              <div className="relative z-10 w-full max-w-xs">
-                <div className="bg-white rounded-2xl p-4 shadow-lg mb-4 transform rotate-[-2deg] opacity-80 scale-95">
-                  <div className="h-2 w-1/3 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-2 w-2/3 bg-gray-100 rounded"></div>
-                </div>
-                <div className="bg-white rounded-2xl p-5 shadow-xl transform rotate-[2deg]">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-                      <Check className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="h-2 w-24 bg-gray-800 rounded mb-1"></div>
-                      <div className="h-2 w-16 bg-gray-300 rounded"></div>
-                    </div>
-                  </div>
-                  <div className="h-10 bg-blue-50 rounded-lg w-full flex items-center px-3 text-sm text-blue-800 font-medium">
-                    Turno confirmado
-                  </div>
-                </div>
-              </div>
-            </div>
+            <NotificationStack />
           </FadeIn>
         </div>
       </Section>
