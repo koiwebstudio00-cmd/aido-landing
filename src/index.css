@@ -20,6 +20,15 @@ body {
   overflow-x: hidden;
 }
 
+/* Fix iOS WebKit rendering artifacts (black rectangles)
+   caused by overflow-hidden + large border-radius children */
+section {
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
 /* Custom Utilities for specific shapes */
 .clip-mountain {
   clip-path: polygon(50% 0%, 0% 100%, 100% 100%);

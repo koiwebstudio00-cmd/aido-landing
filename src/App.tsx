@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { 
-  MessageSquare, 
-  Calendar, 
-  Clock, 
-  Check, 
-  ArrowRight, 
+import {
+  MessageSquare,
+  Calendar,
+  Clock,
+  Check,
+  ArrowRight,
   ArrowDown,
-  Smartphone, 
-  Puzzle, 
-  Frown, 
+  Smartphone,
+  Puzzle,
+  Frown,
   Hourglass,
   Menu,
   X,
@@ -19,14 +20,14 @@ import {
 
 // --- Components ---
 
-const Section = ({ 
-  children, 
-  className = "", 
+const Section = ({
+  children,
+  className = "",
   id = "",
-  bg = "white" 
-}: { 
-  children: React.ReactNode; 
-  className?: string; 
+  bg = "white"
+}: {
+  children: React.ReactNode;
+  className?: string;
   id?: string;
   bg?: "white" | "gradient-blue" | "gradient-hero" | "gradient-dark"
 }) => {
@@ -38,7 +39,7 @@ const Section = ({
   };
 
   return (
-    <section id={id} className={`relative py-20 md:py-32 overflow-hidden ${bgClasses[bg]} ${className}`}>
+    <section id={id} className={`relative py-20 md:py-32 overflow-clip ${bgClasses[bg]} ${className}`}>
       {children}
     </section>
   );
@@ -61,7 +62,7 @@ const Pill = ({ children, className = "", variant = "outline", href }: { childre
     solid: "bg-blue-primary text-white border border-transparent hover:bg-blue-600 shadow-lg shadow-blue-500/20",
     white: "bg-white text-navy border border-transparent hover:bg-gray-50"
   };
-  
+
   const classes = `px-6 py-3 rounded-full font-semibold transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer ${variants[variant]} ${className}`;
 
   if (href) {
@@ -71,7 +72,7 @@ const Pill = ({ children, className = "", variant = "outline", href }: { childre
       </a>
     );
   }
-  
+
   return (
     <button className={classes}>
       {children}
@@ -87,10 +88,10 @@ const Card = ({ children, className = "" }: { children: React.ReactNode; classNa
 
 const Logo = () => (
   <div className="flex items-center gap-2.5">
-    <img 
-      src="https://i.postimg.cc/X7HNr8Tq/Chat-GPT-Image-3-mar-2026-04-18-39-p-m-(1).png" 
-      alt="AIDO" 
-      className="h-10 w-auto object-contain" 
+    <img
+      src="https://i.postimg.cc/X7HNr8Tq/Chat-GPT-Image-3-mar-2026-04-18-39-p-m-(1).png"
+      alt="AIDO"
+      className="h-10 w-auto object-contain"
     />
   </div>
 );
@@ -119,8 +120,8 @@ const DecorativeArcBottomLeft = ({ className = "", solid = false }: { className?
 
 const DecorativeVLines = ({ className = "" }: { className?: string }) => (
   <div className={`pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-full h-full z-0 opacity-40 ${className}`}>
-     <div className="absolute top-0 left-1/2 w-[1px] h-[500px] bg-gradient-to-b from-blue-300 to-transparent rotate-[-35deg] origin-top"></div>
-     <div className="absolute top-0 left-1/2 w-[1px] h-[500px] bg-gradient-to-b from-blue-300 to-transparent rotate-[35deg] origin-top"></div>
+    <div className="absolute top-0 left-1/2 w-[1px] h-[500px] bg-gradient-to-b from-blue-300 to-transparent rotate-[-35deg] origin-top"></div>
+    <div className="absolute top-0 left-1/2 w-[1px] h-[500px] bg-gradient-to-b from-blue-300 to-transparent rotate-[35deg] origin-top"></div>
   </div>
 );
 
@@ -145,12 +146,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen font-sans text-navy selection:bg-blue-primary/20">
-      
+
       {/* 1. NAVBAR */}
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-white/90 backdrop-blur-md shadow-sm py-4' : 'bg-transparent py-6'}`}>
         <div className="container mx-auto px-6 flex items-center justify-between">
           <Logo />
-          
+
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map(link => (
@@ -169,7 +170,7 @@ export default function App() {
 
         {/* Mobile Nav */}
         {isMobileMenuOpen && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             className="md:hidden bg-white border-t border-gray-100 absolute w-full px-6 py-6 shadow-xl"
@@ -187,15 +188,15 @@ export default function App() {
       </nav>
 
       {/* 2. HERO */}
-      <Section bg="gradient-hero" className="pt-32 pb-20 md:pt-48 md:pb-32">
+      <Section bg="gradient-hero" className="pt-32 pb-4 md:pt-48 md:pb-12">
         {/* Decorative Elements */}
         <div className="absolute top-0 right-0 w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] border-[1px] border-blue-sky-bright/30 rounded-bl-full pointer-events-none"></div>
         <div className="absolute top-20 right-20 w-[30vw] h-[30vw] max-w-[300px] max-h-[300px] border-[1px] border-blue-sky-bright/20 rounded-bl-full pointer-events-none"></div>
-        
+
         {/* Subtle V lines */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full pointer-events-none opacity-20">
-           <div className="absolute top-0 left-1/2 w-[1px] h-[300px] bg-blue-sky-bright rotate-[-30deg] origin-top"></div>
-           <div className="absolute top-0 left-1/2 w-[1px] h-[300px] bg-blue-sky-bright rotate-[30deg] origin-top"></div>
+          <div className="absolute top-0 left-1/2 w-[1px] h-[300px] bg-blue-sky-bright rotate-[-30deg] origin-top"></div>
+          <div className="absolute top-0 left-1/2 w-[1px] h-[300px] bg-blue-sky-bright rotate-[30deg] origin-top"></div>
         </div>
 
         <div className="container mx-auto px-6 text-center relative z-10">
@@ -204,10 +205,10 @@ export default function App() {
               El asistente que <span className="text-blue-primary">no duerme, no se estresa y nunca falla.</span>
             </h1>
           </FadeIn>
-          
+
           <FadeIn delay={0.2}>
             <p className="text-lg md:text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">
-             Mientras vos atendés, descansás o dormís — AIDO responde, agenda y organiza. Solo. Sin que tengas que hacer nada.
+              Mientras vos atendés, descansás o dormís — AIDO responde, agenda y organiza. Solo. Sin que tengas que hacer nada.
             </p>
           </FadeIn>
 
@@ -217,8 +218,8 @@ export default function App() {
                 Conocé cómo funciona <ArrowRight className="w-5 h-5" />
               </Pill>
               <span className="text-sm text-gray-500 font-medium tracking-wide uppercase">Para médicos independientes y clínicas</span>
-              
-              <div className="mt-8 animate-bounce text-blue-primary/50">
+
+              <div className="mt-4 animate-bounce text-blue-primary/50">
                 <ArrowDown className="w-6 h-6" />
               </div>
             </div>
@@ -260,7 +261,7 @@ export default function App() {
       <Section bg="gradient-blue">
         <DecorativeVLines className="opacity-20" />
         <DecorativeArcBottomLeft />
-        
+
         <div className="container mx-auto px-6 relative z-10">
           <div className="max-w-3xl mx-auto text-center mb-16">
             <FadeIn>
@@ -305,9 +306,9 @@ export default function App() {
                 </h3>
                 <ul className="space-y-4">
                   {[
-                    "Conversación natural", 
-                    "Entiende cualquier consulta", 
-                    "24/7 sin interrupciones", 
+                    "Conversación natural",
+                    "Entiende cualquier consulta",
+                    "24/7 sin interrupciones",
                     "El paciente no nota la diferencia"
                   ].map((item, i) => (
                     <li key={i} className="flex items-center gap-3 font-medium text-lg">
@@ -359,84 +360,84 @@ export default function App() {
 
       {/* NEW SECTION: SISTEMA DE GESTIÓN */}
       <Section className="relative overflow-hidden">
-         <DecorativeArcBottomLeft className="opacity-30" />
-         <div className="container mx-auto px-6 relative z-10">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-               {/* Text Content */}
-               <FadeIn>
-                  <h2 className="text-3xl md:text-4xl font-bold mb-6">Sinergia perfecta: <span className="text-blue-primary">IA + Equipo Humano</span></h2>
-                  <p className="text-lg text-gray-600 mb-8">
-                     AIDO no viene solo. Incluye un <strong>sistema de gestión completo</strong> donde conviven tu empleado digital y tus empleados físicos.
-                  </p>
-                  <ul className="space-y-6">
-                     <li className="flex gap-4">
-                        <div className="bg-blue-100 p-3 rounded-xl text-blue-primary h-fit"><Calendar className="w-6 h-6"/></div>
-                        <div>
-                           <h4 className="font-bold text-navy text-lg">Calendario Unificado</h4>
-                           <p className="text-gray-600">AIDO carga los turnos automáticos y tu secretaria (o vos) cargan los manuales. Todo sincronizado en el mismo lugar.</p>
-                        </div>
-                     </li>
-                     <li className="flex gap-4">
-                        <div className="bg-blue-100 p-3 rounded-xl text-blue-primary h-fit"><Users className="w-6 h-6"/></div>
-                        <div>
-                           <h4 className="font-bold text-navy text-lg">Perfiles Personalizados</h4>
-                           <p className="text-gray-600">Accesos diferenciados para médicos y recepcionistas. Cada uno ve y gestiona lo que necesita.</p>
-                        </div>
-                     </li>
-                  </ul>
-               </FadeIn>
+        <DecorativeArcBottomLeft className="opacity-30" />
+        <div className="container mx-auto px-6 relative z-10">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            {/* Text Content */}
+            <FadeIn>
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">Sinergia perfecta: <span className="text-blue-primary">IA + Equipo Humano</span></h2>
+              <p className="text-lg text-gray-600 mb-8">
+                AIDO no viene solo. Incluye un <strong>sistema de gestión completo</strong> donde conviven tu empleado digital y tus empleados físicos.
+              </p>
+              <ul className="space-y-6">
+                <li className="flex gap-4">
+                  <div className="bg-blue-100 p-3 rounded-xl text-blue-primary h-fit"><Calendar className="w-6 h-6" /></div>
+                  <div>
+                    <h4 className="font-bold text-navy text-lg">Calendario Unificado</h4>
+                    <p className="text-gray-600">AIDO carga los turnos automáticos y tu secretaria (o vos) cargan los manuales. Todo sincronizado en el mismo lugar.</p>
+                  </div>
+                </li>
+                <li className="flex gap-4">
+                  <div className="bg-blue-100 p-3 rounded-xl text-blue-primary h-fit"><Users className="w-6 h-6" /></div>
+                  <div>
+                    <h4 className="font-bold text-navy text-lg">Perfiles Personalizados</h4>
+                    <p className="text-gray-600">Accesos diferenciados para médicos y recepcionistas. Cada uno ve y gestiona lo que necesita.</p>
+                  </div>
+                </li>
+              </ul>
+            </FadeIn>
 
-               {/* Visual Representation (Mock Dashboard) */}
-               <FadeIn delay={0.3}>
-                 <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 p-6 relative overflow-hidden transform rotate-1 hover:rotate-0 transition-transform duration-500">
-                    {/* Mock Header */}
-                    <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-4">
-                       <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-red-400"></div>
-                          <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
-                          <div className="w-3 h-3 rounded-full bg-green-400"></div>
-                       </div>
-                       <div className="text-xs font-mono text-gray-400 uppercase tracking-widest">Panel de Gestión AIDO</div>
+            {/* Visual Representation (Mock Dashboard) */}
+            <FadeIn delay={0.3}>
+              <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 p-6 relative overflow-hidden transform rotate-1 hover:rotate-0 transition-transform duration-500">
+                {/* Mock Header */}
+                <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-4">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-red-400"></div>
+                    <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
+                    <div className="w-3 h-3 rounded-full bg-green-400"></div>
+                  </div>
+                  <div className="text-xs font-mono text-gray-400 uppercase tracking-widest">Panel de Gestión AIDO</div>
+                </div>
+                {/* Mock Calendar Rows */}
+                <div className="space-y-3">
+                  {/* Row 1: AIDO */}
+                  <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg border border-blue-100">
+                    <div className="w-10 h-10 rounded-full bg-blue-primary text-white flex items-center justify-center text-xs font-bold shadow-md">IA</div>
+                    <div className="flex-1">
+                      <div className="h-2 w-24 bg-blue-200 rounded mb-2"></div>
+                      <div className="text-xs text-blue-600 font-bold">Turno agendado por AIDO</div>
                     </div>
-                    {/* Mock Calendar Rows */}
-                    <div className="space-y-3">
-                       {/* Row 1: AIDO */}
-                       <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg border border-blue-100">
-                          <div className="w-10 h-10 rounded-full bg-blue-primary text-white flex items-center justify-center text-xs font-bold shadow-md">IA</div>
-                          <div className="flex-1">
-                             <div className="h-2 w-24 bg-blue-200 rounded mb-2"></div>
-                             <div className="text-xs text-blue-600 font-bold">Turno agendado por AIDO</div>
-                          </div>
-                          <div className="text-xs text-gray-500 font-mono">09:00 AM</div>
-                       </div>
-                       {/* Row 2: Manual */}
-                       <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
-                          <div className="w-10 h-10 rounded-full bg-white border border-gray-200 text-purple-600 flex items-center justify-center shadow-sm"><Users className="w-5 h-5"/></div>
-                          <div className="flex-1">
-                             <div className="h-2 w-32 bg-gray-300 rounded mb-2"></div>
-                             <div className="text-xs text-gray-500 font-bold">Carga manual (Secretaria)</div>
-                          </div>
-                          <div className="text-xs text-gray-500 font-mono">09:30 AM</div>
-                       </div>
-                        {/* Row 3: AIDO */}
-                       <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg border border-blue-100">
-                          <div className="w-10 h-10 rounded-full bg-blue-primary text-white flex items-center justify-center text-xs font-bold shadow-md">IA</div>
-                          <div className="flex-1">
-                             <div className="h-2 w-20 bg-blue-200 rounded mb-2"></div>
-                             <div className="text-xs text-blue-600 font-bold">Turno agendado por AIDO</div>
-                          </div>
-                          <div className="text-xs text-gray-500 font-mono">10:00 AM</div>
-                       </div>
+                    <div className="text-xs text-gray-500 font-mono">09:00 AM</div>
+                  </div>
+                  {/* Row 2: Manual */}
+                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                    <div className="w-10 h-10 rounded-full bg-white border border-gray-200 text-purple-600 flex items-center justify-center shadow-sm"><Users className="w-5 h-5" /></div>
+                    <div className="flex-1">
+                      <div className="h-2 w-32 bg-gray-300 rounded mb-2"></div>
+                      <div className="text-xs text-gray-500 font-bold">Carga manual (Secretaria)</div>
                     </div>
-                    
-                    {/* Floating Badge */}
-                    <div className="absolute bottom-4 right-4 bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm border border-green-200">
-                       <CheckCircle2 className="w-3 h-3"/> Sincronizado
+                    <div className="text-xs text-gray-500 font-mono">09:30 AM</div>
+                  </div>
+                  {/* Row 3: AIDO */}
+                  <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg border border-blue-100">
+                    <div className="w-10 h-10 rounded-full bg-blue-primary text-white flex items-center justify-center text-xs font-bold shadow-md">IA</div>
+                    <div className="flex-1">
+                      <div className="h-2 w-20 bg-blue-200 rounded mb-2"></div>
+                      <div className="text-xs text-blue-600 font-bold">Turno agendado por AIDO</div>
                     </div>
-                 </div>
-               </FadeIn>
-            </div>
-         </div>
+                    <div className="text-xs text-gray-500 font-mono">10:00 AM</div>
+                  </div>
+                </div>
+
+                {/* Floating Badge */}
+                <div className="absolute bottom-4 right-4 bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm border border-green-200">
+                  <CheckCircle2 className="w-3 h-3" /> Sincronizado
+                </div>
+              </div>
+            </FadeIn>
+          </div>
+        </div>
       </Section>
 
       {/* 6. CÓMO FUNCIONA */}
@@ -449,8 +450,8 @@ export default function App() {
 
           <div className="max-w-4xl mx-auto relative">
             {/* Vertical Line */}
-            <div className="absolute left-[28px] md:left-1/2 top-0 bottom-0 w-[2px] bg-blue-200 -translate-x-1/2 hidden md:block"></div>
-            <div className="absolute left-[28px] top-0 bottom-0 w-[2px] bg-blue-200 -translate-x-1/2 md:hidden"></div>
+            <div className="absolute left-[28px] md:left-1/2 top-7 bottom-7 w-[2px] bg-blue-200 -translate-x-1/2 hidden md:block"></div>
+            <div className="absolute left-[28px] top-7 bottom-7 w-[2px] bg-blue-200 -translate-x-1/2 md:hidden"></div>
 
             {[
               "Tu paciente escribe por WhatsApp.",
@@ -459,15 +460,15 @@ export default function App() {
               "Envía recordatorio y vos lo ves todo organizado en tiempo real."
             ].map((step, idx) => (
               <FadeIn key={idx} delay={idx * 0.2}>
-                <div className={`flex items-center gap-8 mb-12 md:mb-24 relative ${idx % 2 === 0 ? 'md:flex-row-reverse' : ''}`}>
+                <div className={`flex items-center gap-8 ${idx < 3 ? 'mb-12 md:mb-24' : ''} relative ${idx % 2 === 0 ? 'md:flex-row-reverse' : ''}`}>
                   {/* Content Side */}
                   <div className="flex-1 hidden md:block"></div>
-                  
+
                   {/* Number Bubble */}
                   <div className="w-14 h-14 rounded-full bg-blue-primary text-white flex items-center justify-center font-bold text-xl shadow-lg ring-4 ring-white z-10 shrink-0">
                     {idx + 1}
                   </div>
-                  
+
                   {/* Text Side */}
                   <div className="flex-1">
                     <div className={`bg-white p-6 rounded-2xl shadow-sm border border-gray-100 ${idx % 2 === 0 ? 'md:text-right' : 'md:text-left'}`}>
@@ -507,31 +508,31 @@ export default function App() {
               </div>
             </div>
           </FadeIn>
-          
+
           <FadeIn delay={0.3}>
             <div className="bg-gray-100 rounded-[30px] p-8 aspect-square flex items-center justify-center relative overflow-hidden">
-               {/* Abstract visual representation of "Peace of mind" / "Order" */}
-               <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-white"></div>
-               <div className="relative z-10 w-full max-w-xs">
-                 <div className="bg-white rounded-2xl p-4 shadow-lg mb-4 transform rotate-[-2deg] opacity-80 scale-95">
-                    <div className="h-2 w-1/3 bg-gray-200 rounded mb-2"></div>
-                    <div className="h-2 w-2/3 bg-gray-100 rounded"></div>
-                 </div>
-                 <div className="bg-white rounded-2xl p-5 shadow-xl transform rotate-[2deg]">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-                        <Check className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="h-2 w-24 bg-gray-800 rounded mb-1"></div>
-                        <div className="h-2 w-16 bg-gray-300 rounded"></div>
-                      </div>
+              {/* Abstract visual representation of "Peace of mind" / "Order" */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-white"></div>
+              <div className="relative z-10 w-full max-w-xs">
+                <div className="bg-white rounded-2xl p-4 shadow-lg mb-4 transform rotate-[-2deg] opacity-80 scale-95">
+                  <div className="h-2 w-1/3 bg-gray-200 rounded mb-2"></div>
+                  <div className="h-2 w-2/3 bg-gray-100 rounded"></div>
+                </div>
+                <div className="bg-white rounded-2xl p-5 shadow-xl transform rotate-[2deg]">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                      <Check className="w-4 h-4" />
                     </div>
-                    <div className="h-10 bg-blue-50 rounded-lg w-full flex items-center px-3 text-sm text-blue-800 font-medium">
-                      Turno confirmado
+                    <div>
+                      <div className="h-2 w-24 bg-gray-800 rounded mb-1"></div>
+                      <div className="h-2 w-16 bg-gray-300 rounded"></div>
                     </div>
-                 </div>
-               </div>
+                  </div>
+                  <div className="h-10 bg-blue-50 rounded-lg w-full flex items-center px-3 text-sm text-blue-800 font-medium">
+                    Turno confirmado
+                  </div>
+                </div>
+              </div>
             </div>
           </FadeIn>
         </div>
@@ -543,7 +544,7 @@ export default function App() {
         <div className="container mx-auto px-6 relative z-10">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <FadeIn>
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">Un plan para cada clínica</h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">Planes que se adaptan a tus necesidades específicas</h2>
               <p className="text-lg text-gray-600">
                 AIDO tiene opciones para médicos independientes y para clínicas con varios profesionales. Elegís el que se adapta a tu volumen de atención.
               </p>
@@ -582,9 +583,11 @@ export default function App() {
           </div>
 
           <FadeIn delay={0.6}>
-            <div className="text-center mt-12">
-              <Pill variant="outline" className="mx-auto">Ver planes completos <ArrowRight className="w-4 h-4" /></Pill>
-            </div>
+            <a href="https://wa.me/5493815709287">
+              <div className="text-center mt-12">
+                <Pill variant="outline" className="mx-auto">Consultar por planes <ArrowRight className="w-4 h-4" /></Pill>
+              </div>
+            </a>
           </FadeIn>
         </div>
       </Section>
@@ -593,7 +596,7 @@ export default function App() {
       <Section bg="gradient-dark" className="text-center">
         <DecorativeArcsTopRight color="border-white" className="opacity-[0.03]" />
         <DecorativeArcBottomLeft color="border-white" className="opacity-10" />
-        
+
         <div className="container mx-auto px-6 relative z-10">
           <FadeIn>
             <h2 className="text-3xl md:text-5xl font-bold text-white mb-6">Tu clínica también puede funcionar así.</h2>
@@ -603,7 +606,7 @@ export default function App() {
             </Pill>
           </FadeIn>
         </div>
-        
+
         {/* Background decorations */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
           <div className="absolute -top-1/2 -left-1/4 w-[100vw] h-[100vw] bg-blue-500/20 rounded-full blur-3xl"></div>
@@ -615,7 +618,7 @@ export default function App() {
       <footer className="bg-white py-12 border-t border-gray-100">
         <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
           <Logo />
-          
+
           <div className="flex gap-8">
             {["Cómo funciona", "Beneficios", "Planes", "Contacto"].map(link => (
               <a key={link} href="#" className="text-sm text-gray-500 hover:text-blue-primary transition-colors">
@@ -623,7 +626,7 @@ export default function App() {
               </a>
             ))}
           </div>
-          
+
           <p className="text-sm text-gray-400">
             © 2025 AIDO. Todos los derechos reservados.
           </p>
