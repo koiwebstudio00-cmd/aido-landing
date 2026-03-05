@@ -45,7 +45,7 @@ const FadeIn: React.FC<FadeInProps> = ({
     children,
     delay = 0,
     duration = 0.6,
-    direction = 'up',
+    direction = 'up' as Direction,
     distance = 30,
     viewportMargin = '-100px',
     once = true,

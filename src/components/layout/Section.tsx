@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatedGrid } from '../ui/BackgroundEffects';
 
 // ─── Types ──────────────────────────────────────────────────────
 type SectionBg =
@@ -6,7 +7,9 @@ type SectionBg =
     | 'gradient-blue'
     | 'gradient-hero'
     | 'gradient-dark'
-    | 'transparent';
+    | 'transparent'
+    | 'blue-primary'
+    | 'slate-50';
 
 interface SectionProps {
     children: React.ReactNode;
@@ -15,6 +18,7 @@ interface SectionProps {
     className?: string;
     /** Extra vertical padding override */
     compact?: boolean;
+    bgEffect?: 'none' | 'grid' | 'glow';
 }
 
 // ─── Background Map ─────────────────────────────────────────────
@@ -24,15 +28,18 @@ const bgStyles: Record<SectionBg, string> = {
     'gradient-hero': 'bg-gradient-to-b from-[#E0F2FF] via-[#F5F5F2] to-[#FFFFFF]',
     'gradient-dark': 'bg-gradient-to-br from-[#0D1B4B] to-[#4A6CF7]',
     transparent: 'bg-transparent',
+    'blue-primary': 'bg-blue-primary',
+    'slate-50': 'bg-slate-50',
 };
 
 // ─── Component ──────────────────────────────────────────────────
 const Section: React.FC<SectionProps> = ({
     children,
     id = '',
-    bg = 'white',
+    bg = 'transparent',
     className = '',
     compact = false,
+    bgEffect = 'none',
 }) => {
     const padding = compact ? 'py-12 md:py-20' : 'py-20 md:py-32';
 
@@ -46,7 +53,14 @@ const Section: React.FC<SectionProps> = ({
                 className,
             ].join(' ')}
         >
-            {children}
+            {/* Conditional Effects */}
+            {bgEffect === 'grid' && <AnimatedGrid />}
+            {/* 'glow' could be implemented later via Section static glows if needed */}
+
+            {/* Content Wrapper */}
+            <div className="relative z-10 w-full">
+                {children}
+            </div>
         </section>
     );
 };

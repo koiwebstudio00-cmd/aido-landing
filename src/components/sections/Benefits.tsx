@@ -2,68 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
     CheckCircle2,
-    Bell,
     Calendar,
-    AlertCircle,
     MessageSquare,
-    type LucideIcon,
 } from 'lucide-react';
 
 import Section from '../layout/Section';
 import FadeIn from '../ui/FadeIn';
 
-// ─── Notification Data ──────────────────────────────────────────
-interface Notification {
-    id: number;
-    icon: LucideIcon;
-    iconBg: string;
-    iconColor: string;
-    title: string;
-    desc: string;
-}
 
-const notifications: Notification[] = [
-    {
-        id: 1,
-        icon: CheckCircle2,
-        iconBg: 'bg-green-100',
-        iconColor: 'text-green-600',
-        title: 'Turno confirmado',
-        desc: 'María López — Lunes 14:00',
-    },
-    {
-        id: 2,
-        icon: Bell,
-        iconBg: 'bg-blue-100',
-        iconColor: 'text-blue-600',
-        title: 'Recordatorio enviado',
-        desc: 'Carlos Ruiz — Mañana 09:30',
-    },
-    {
-        id: 3,
-        icon: Calendar,
-        iconBg: 'bg-purple-100',
-        iconColor: 'text-purple-600',
-        title: 'Turno reprogramado',
-        desc: 'Ana García — Miércoles 16:00',
-    },
-    {
-        id: 4,
-        icon: AlertCircle,
-        iconBg: 'bg-amber-100',
-        iconColor: 'text-amber-600',
-        title: 'Cancelación gestionada',
-        desc: 'Hueco cubierto automáticamente',
-    },
-    {
-        id: 5,
-        icon: MessageSquare,
-        iconBg: 'bg-sky-100',
-        iconColor: 'text-sky-600',
-        title: 'Nuevo mensaje recibido',
-        desc: 'AIDO respondió en 3 segundos',
-    },
-];
 
 // ─── Benefit Data ───────────────────────────────────────────────
 const benefits = [
@@ -105,116 +51,142 @@ const BlurToFocusText: React.FC<{ text: string }> = ({ text }) => {
     );
 };
 
-// ─── 3D Notification Stack (Refined Visuals) ────────────────────
-const NotificationStack3D: React.FC = () => {
-    const [stack, setStack] = useState(notifications);
+// ─── Double Interface Animation ───────────────────────────────────
+const DoubleInterfaceAnimation: React.FC = () => {
+    const [step, setStep] = useState(0);
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            setStack((prev) => {
-                const newStack = [...prev];
-                const first = newStack.shift();
-                if (first) newStack.push(first);
-                return newStack;
-            });
-        }, 2500); // Slower interval for readability
-        return () => clearInterval(interval);
-    }, []);
+        // Animation timeline sequence
+        // 0: Empty state (0.5s)
+        // 1: User message arrives (wait 1.5s)
+        // 2: Typing indicator (wait 1.5s)
+        // 3: AI Response replaces typing indicator (wait 1.2s)
+        // 4: Calendar confirmation appears (wait 4s)
+        // 5: Reset
+        let timeout: NodeJS.Timeout;
 
-    // Display only the top 3 items
-    const visibleStack = stack.slice(0, 3);
+        if (step === 0) {
+            timeout = setTimeout(() => setStep(1), 500);
+        } else if (step === 1) {
+            timeout = setTimeout(() => setStep(2), 1500);
+        } else if (step === 2) {
+            timeout = setTimeout(() => setStep(3), 1500);
+        } else if (step === 3) {
+            timeout = setTimeout(() => setStep(4), 1200);
+        } else if (step === 4) {
+            timeout = setTimeout(() => setStep(0), 4000);
+        }
+
+        return () => clearTimeout(timeout);
+    }, [step]);
 
     return (
-        <div className="bg-[#FAFAFA]/80 backdrop-blur-xl rounded-[32px] p-6 md:p-10 aspect-square flex flex-col justify-center relative shadow-sm border border-gray-100">
-
+        <div className="bg-[#FAFAFA]/80 backdrop-blur-xl rounded-[32px] p-6 md:p-10 aspect-square flex flex-col justify-center relative shadow-sm border border-gray-100 overflow-hidden">
             {/* Ambient Background Glow matching the mockup */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-purple-200/40 mix-blend-multiply blur-[80px] rounded-full" />
-
-            {/* Header Pill */}
-            <div className="absolute top-8 left-8 z-20">
-                <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-gray-100 shadow-sm">
-                    <div className="relative flex items-center justify-center w-2.5 h-2.5">
-                        <div className="w-2.5 h-2.5 rounded-full bg-green-500 absolute" />
-                    </div>
-                    <span className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mt-px">
-                        Transmisión en vivo
-                    </span>
-                </div>
-            </div>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-green-200/40 mix-blend-multiply blur-[80px] rounded-full pointer-events-none" />
 
             {/* Stack Container */}
-            <div
-                className="relative z-10 flex-1 w-full max-w-[340px] mx-auto min-h-[240px] mt-12"
-            >
-                <AnimatePresence mode="popLayout" initial={false}>
-                    {visibleStack.map((notif, idx) => {
-                        const Icon = notif.icon;
+            <div className="relative z-10 w-full max-w-[340px] mx-auto flex flex-col gap-6">
 
-                        // Styling matches the image mockup
-                        const isTop = idx === 0;
+                {/* ── WhatsApp Interface (Top) ── */}
+                <div className="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/50 p-4">
+                    <div className="flex items-center gap-2 mb-3 border-b border-gray-50 pb-2">
+                        <div className="w-6 h-6 rounded-full bg-green-50 flex items-center justify-center shrink-0">
+                            <MessageSquare className="w-3 h-3 text-green-600" />
+                        </div>
+                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-px">
+                            Mensaje de WhatsApp
+                        </span>
+                    </div>
 
-                        return (
-                            <motion.div
-                                key={notif.id}
-                                layout
-                                // Entrance from bottom
-                                initial={{
-                                    opacity: 0,
-                                    y: 60,
-                                    scale: 0.85,
-                                    filter: "blur(10px)"
-                                }}
-                                // Ordered stack: purely Y translation, scale, and heavy blur for depth
-                                animate={{
-                                    opacity: isTop ? 1 : 1 - idx * 0.4,
-                                    y: idx * 24, // Push downwards evenly
-                                    scale: 1 - idx * 0.05, // Shrink slightly
-                                    filter: isTop ? "blur(0px)" : `blur(${idx * 1.5}px)`,
-                                    zIndex: 10 - idx
-                                }}
-                                // Exit upwards and blurred completely
-                                exit={{
-                                    opacity: 0,
-                                    y: -80,
-                                    scale: 1.05,
-                                    filter: "blur(15px)"
-                                }}
-                                transition={{
-                                    type: 'spring',
-                                    stiffness: 400,
-                                    damping: 30,
-                                    mass: 0.8
-                                }}
-                                className={[
-                                    "absolute inset-x-0 top-0 rounded-2xl p-5 flex items-center gap-4 transform-gpu",
-                                    isTop
-                                        ? "bg-[#F3F5FF] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/50"
-                                        : "bg-white border border-gray-50",
-                                ].join(" ")}
-                            >
-                                <div
-                                    className={`w-12 h-12 rounded-full ${notif.iconBg} ${notif.iconColor} flex items-center justify-center shrink-0`}
+                    <div className="min-h-[90px] flex flex-col justify-end gap-3 pb-1">
+                        <AnimatePresence mode="popLayout">
+                            {step >= 1 && (
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.9, y: 10, originX: 1, originY: 1 }}
+                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                    exit={{ opacity: 0, scale: 0.9 }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                                    className="self-end bg-[#DCF8C6] text-gray-800 text-[13px] px-3 py-2.5 rounded-xl rounded-tr-sm max-w-[90%] shadow-sm leading-relaxed"
                                 >
-                                    <Icon className="w-5 h-5 stroke-[2.5]" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <p className={[
-                                        "text-[15px] font-bold truncate",
-                                        isTop ? "text-[#1C2341]" : "text-gray-500"
-                                    ].join(" ")}>
-                                        {notif.title}
-                                    </p>
-                                    <p className={[
-                                        "text-[13px] truncate mt-0.5",
-                                        isTop ? "text-[#7B8399]" : "text-gray-400"
-                                    ].join(" ")}>
-                                        {notif.desc}
-                                    </p>
-                                </div>
-                            </motion.div>
-                        );
-                    })}
-                </AnimatePresence>
+                                    Hola, necesito turno para dermatología el martes.
+                                </motion.div>
+                            )}
+                            {step === 2 && (
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.9, y: 10, originX: 0, originY: 1 }}
+                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                    exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.1 } }}
+                                    className="self-start bg-gray-100 text-gray-500 px-4 py-3 rounded-xl rounded-tl-sm shadow-sm flex items-center gap-1.5"
+                                >
+                                    <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                                    <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                                    <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                                </motion.div>
+                            )}
+                            {step >= 3 && (
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.9, y: 10, originX: 0, originY: 1 }}
+                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                    exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.1 } }}
+                                    className="self-start bg-gray-100 text-gray-700 text-[13px] px-3 py-2.5 rounded-xl rounded-tl-sm max-w-[90%] shadow-sm leading-relaxed"
+                                >
+                                    ¡Hola! Sí, tengo un lugar a las 09:30. Ya te lo agendo. ✅
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+                </div>
+
+                {/* ── Calendar Interface (Bottom) ── */}
+                <div className="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/50 p-4">
+                    <div className="flex items-center gap-2 mb-3 border-b border-gray-50 pb-2">
+                        <div className="w-6 h-6 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
+                            <Calendar className="w-3 h-3 text-blue-600" />
+                        </div>
+                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-px">
+                            Agenda Médica
+                        </span>
+                    </div>
+
+                    <div className="space-y-2">
+                        {/* Fake empty slot */}
+                        <div className="h-10 border border-dashed border-gray-200 rounded-lg flex items-center px-3">
+                            <span className="text-xs font-mono text-gray-300">09:00</span>
+                        </div>
+
+                        {/* Target slot */}
+                        <div className="relative h-14 border border-dashed border-gray-200 rounded-lg flex items-center px-3 bg-gray-50/50">
+                            <span className="text-xs font-mono text-gray-300">09:30</span>
+
+                            <AnimatePresence>
+                                {step >= 4 && (
+                                    <motion.div
+                                        initial={{ opacity: 0, scale: 0.95, y: -5 }}
+                                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                                        exit={{ opacity: 0, scale: 0.95 }}
+                                        transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                                        className="absolute inset-x-0 top-0 bottom-0 bg-green-500 rounded-lg p-2.5 flex items-center gap-3 shadow-[0_8px_20px_rgba(34,197,94,0.25)] z-10"
+                                    >
+                                        <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                                            <CheckCircle2 className="w-5 h-5 text-white" />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-white text-[13px] font-bold leading-tight">Dermatología</p>
+                                            <p className="text-green-100 text-[11px] mt-0.5">Turno Confirmado</p>
+                                        </div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </div>
+
+                        {/* Fake empty slot */}
+                        <div className="h-10 border border-dashed border-gray-200 rounded-lg flex items-center px-3">
+                            <span className="text-xs font-mono text-gray-300">10:00</span>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
     );
@@ -223,7 +195,11 @@ const NotificationStack3D: React.FC = () => {
 // ─── Main Component ─────────────────────────────────────────────
 const Benefits: React.FC = () => {
     return (
-        <Section id="beneficios" bg="white">
+        <Section id="beneficios" bg="transparent" className="relative overflow-hidden">
+            {/* Distant Corner Glow Orbs */}
+            <div className="absolute top-[-10%] left-[-5%] w-[500px] h-[500px] bg-green-500/10 rounded-full blur-[120px] pointer-events-none z-0" />
+            <div className="absolute bottom-[-10%] right-[-5%] w-[600px] h-[600px] bg-blue-primary/10 rounded-full blur-[120px] pointer-events-none z-0" />
+
             <div className="container mx-auto px-6 grid md:grid-cols-2 gap-12 lg:gap-20 items-center relative z-10 w-full max-w-6xl">
                 {/* ── Text Column ── */}
                 <div className="relative">
@@ -265,9 +241,9 @@ const Benefits: React.FC = () => {
                     </div>
                 </div>
 
-                {/* ── Notification Stack Column ── */}
+                {/* ── Double Interface Column ── */}
                 <FadeIn delay={0.2} direction="right">
-                    <NotificationStack3D />
+                    <DoubleInterfaceAnimation />
                 </FadeIn>
             </div>
         </Section>

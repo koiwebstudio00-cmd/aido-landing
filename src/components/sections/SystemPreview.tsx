@@ -135,11 +135,9 @@ const CalendarRow: React.FC<{ event: CalendarEvent }> = ({ event }) => {
 // ─── Main Component ─────────────────────────────────────────────
 const SystemPreview: React.FC = () => {
     return (
-        <Section bg="white" className="relative overflow-hidden">
-            {/* Decorative blob */}
-            <div className="pointer-events-none absolute bottom-0 left-0 w-full h-full z-0 overflow-hidden">
-                <div className="absolute -bottom-10 -left-10 w-[45vw] h-[45vw] max-w-[500px] max-h-[500px] border border-blue-200/15 rounded-full" />
-            </div>
+        <Section bg="transparent" className="relative overflow-hidden">
+            {/* Massive Central Glow Orb */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-blue-primary/10 rounded-full blur-[150px] pointer-events-none z-0" />
 
             <div className="container mx-auto px-6 relative z-10">
                 <div className="grid md:grid-cols-2 gap-12 lg:gap-20 items-center">

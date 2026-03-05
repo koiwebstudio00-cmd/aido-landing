@@ -139,7 +139,7 @@ const PlatformPreview: React.FC = () => {
     };
 
     return (
-        <Section bg="white" className="relative overflow-hidden">
+        <Section bg="transparent" className="relative overflow-hidden">
             <div className="container mx-auto px-6 relative z-10">
                 <div className="grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
                     {/* ── Text Column ── */}

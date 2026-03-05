@@ -6,9 +6,11 @@ import { useState, useCallback } from 'react';
 import { Logo } from './components/ui';
 import Preloader from './components/ui/Preloader';
 import { Navbar, Footer } from './components/layout';
+import { MouseSpotlight, NoiseTexture } from './components/ui/BackgroundEffects';
 import {
   Hero,
   PainPoints,
+  Features,
   Comparison,
   PlatformPreview,
   HowItWorks,
@@ -54,7 +56,11 @@ export default function App() {
       {isLoading && <Preloader onComplete={handlePreloaderComplete} />}
 
       {/* Site Content */}
-      <div className="min-h-screen font-sans text-navy selection:bg-blue-primary/20">
+      <div className="min-h-screen font-sans text-navy selection:bg-blue-primary/20 relative w-full bg-[#F5F5F2] overflow-clip">
+        {/* Global interactive background effects */}
+        <NoiseTexture />
+        <MouseSpotlight />
+
         {/* Navigation */}
         <Navbar
           logo={<Logo />}
@@ -67,6 +73,7 @@ export default function App() {
         <main>
           <Hero ctaHref={WHATSAPP_URL} />
           <PainPoints />
+          <Features />
           <Comparison />
           <PlatformPreview />
           <HowItWorks />

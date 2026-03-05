@@ -1,27 +1,107 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
-import {
-    motion,
-    useScroll,
-    useTransform,
-    useMotionValue,
-    useSpring,
-} from 'motion/react';
+import React from 'react';
+import { motion } from 'motion/react';
 import { ArrowRight, ArrowDown } from 'lucide-react';
-
-import Section from '../layout/Section';
-import Button from '../ui/Button';
 
 // ─── Types ──────────────────────────────────────────────────────
 interface HeroProps {
     ctaHref?: string;
 }
 
-// ─── Film Grain Overlay ─────────────────────────────────────────
-// A CSS-only noise texture using a tiny inlined SVG filter.
+// ─── Aurora AI Background ───────────────────────────────────────
+// Three blurred orbs that drift infinitely, creating a living
+// mesh-gradient-like aurora behind all content.
+const AuroraBackground: React.FC = () => (
+    <div className="absolute inset-0 z-0 overflow-hidden" style={{ backgroundColor: '#F8F9FA' }}>
+        {/* Orb 1 — Primary blue */}
+        <motion.div
+            className="absolute rounded-full"
+            style={{
+                width: 650,
+                height: 650,
+                backgroundColor: 'rgba(74,108,247,0.50)',
+                filter: 'blur(80px)',
+                top: '5%',
+                left: '10%',
+            }}
+            animate={{
+                x: [0, 200, -100, 0],
+                y: [0, -120, 140, 0],
+                scale: [1, 1.2, 0.9, 1],
+            }}
+            transition={{
+                duration: 14,
+                repeat: Infinity,
+                repeatType: 'mirror',
+                ease: 'linear',
+            }}
+        />
+        {/* Orb 2 — Light sky blue */}
+        <motion.div
+            className="absolute rounded-full"
+            style={{
+                width: 600,
+                height: 600,
+                backgroundColor: 'rgba(140,210,255,0.55)',
+                filter: 'blur(85px)',
+                top: '25%',
+                right: '5%',
+            }}
+            animate={{
+                x: [0, -180, 120, 0],
+                y: [0, 160, -80, 0],
+                scale: [1, 0.85, 1.15, 1],
+            }}
+            transition={{
+                duration: 12,
+                repeat: Infinity,
+                repeatType: 'mirror',
+                ease: 'linear',
+            }}
+        />
+        {/* Orb 3 — Warm peach accent */}
+        <motion.div
+            className="absolute rounded-full"
+            style={{
+                width: 500,
+                height: 500,
+                backgroundColor: 'rgba(255,200,170,0.40)',
+                filter: 'blur(90px)',
+                bottom: '5%',
+                left: '35%',
+            }}
+            animate={{
+                x: [0, 140, -80, 0],
+                y: [0, -100, 100, 0],
+                scale: [1, 1.15, 0.9, 1],
+            }}
+            transition={{
+                duration: 10,
+                repeat: Infinity,
+                repeatType: 'mirror',
+                ease: 'linear',
+            }}
+        />
+    </div>
+);
+
+// ─── Dot Matrix Overlay ─────────────────────────────────────────
+// A repeating radial-gradient dot pattern for technical texture.
+const DotMatrix: React.FC = () => (
+    <div
+        className="absolute inset-0 z-[1] pointer-events-none"
+        style={{
+            backgroundImage:
+                'radial-gradient(circle, rgba(13,27,75,0.08) 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+        }}
+    />
+);
+
+// ─── Film Grain ─────────────────────────────────────────────────
 const FilmGrain: React.FC = () => (
-    <div className="absolute inset-0 z-20 pointer-events-none opacity-[0.035] mix-blend-multiply">
+    <div className="absolute inset-0 z-[2] pointer-events-none opacity-[0.03] mix-blend-multiply">
         <svg className="w-full h-full">
-            <filter id="grain">
+            <filter id="hero-grain">
                 <feTurbulence
                     type="fractalNoise"
                     baseFrequency="0.65"
@@ -30,108 +110,58 @@ const FilmGrain: React.FC = () => (
                 />
                 <feColorMatrix type="saturate" values="0" />
             </filter>
-            <rect width="100%" height="100%" filter="url(#grain)" />
+            <rect width="100%" height="100%" filter="url(#hero-grain)" />
         </svg>
     </div>
 );
 
-// ─── Mouse-Tracking Glowing Orb ─────────────────────────────────
-const GlowingOrb: React.FC<{
-    /** Spring stiffness — lower = lazier follow */
-    stiffness: number;
-    size: string;
-    color: string;
-    blur: string;
-    offsetX?: number;
-    offsetY?: number;
-    mouseX: ReturnType<typeof useMotionValue>;
-    mouseY: ReturnType<typeof useMotionValue>;
-}> = ({ stiffness, size, color, blur, offsetX = 0, offsetY = 0, mouseX, mouseY }) => {
-    const springConfig = { stiffness, damping: 40, mass: 1.5 };
-    const x = useSpring(mouseX, springConfig);
-    const y = useSpring(mouseY, springConfig);
-
-    return (
-        <motion.div
-            className={`absolute rounded-full pointer-events-none ${size} ${color} ${blur}`}
-            style={{
-                x,
-                y,
-                translateX: `calc(-50% + ${offsetX}px)`,
-                translateY: `calc(-50% + ${offsetY}px)`,
-            }}
-        />
-    );
-};
-
-// ─── Word Reveal Animation ──────────────────────────────────────
-// Splits text into words and reveals each with clip-path mask + blur.
-const RevealText: React.FC<{
-    text: string;
+// ─── Cascading Line Reveal ──────────────────────────────────────
+// Reveals each line of text from below with staggered delay.
+const RevealLine: React.FC<{
+    children: React.ReactNode;
+    delay: number;
     className?: string;
-    highlightFrom?: number; // index where highlight color starts
-    delay?: number;
-}> = ({ text, className = '', highlightFrom, delay = 0 }) => {
-    const words = text.split(' ');
-
-    return (
-        <span className={`inline ${className}`}>
-            {words.map((word, i) => (
-                <span
-                    key={i}
-                    className="inline-block overflow-hidden align-bottom"
-                >
-                    <motion.span
-                        className={[
-                            'inline-block pb-1',
-                            highlightFrom !== undefined && i >= highlightFrom
-                                ? 'text-blue-primary'
-                                : '',
-                        ].join(' ')}
-                        initial={{
-                            y: '110%',
-                            filter: 'blur(8px)',
-                            opacity: 0,
-                        }}
-                        animate={{
-                            y: '0%',
-                            filter: 'blur(0px)',
-                            opacity: 1,
-                        }}
-                        transition={{
-                            delay: delay + i * 0.06,
-                            duration: 0.7,
-                            ease: [0.22, 1, 0.36, 1],
-                        }}
-                    >
-                        {word}
-                    </motion.span>
-                    {/* Space between words */}
-                    {i < words.length - 1 && '\u00A0'}
-                </span>
-            ))}
-        </span>
-    );
-};
-
-// ─── Decorative Arcs ────────────────────────────────────────────
-const DecorativeArcs: React.FC<{ parallaxY: any }> = ({ parallaxY }) => (
-    <motion.div
-        className="absolute top-0 right-0 w-full h-full pointer-events-none overflow-hidden"
-        style={{ y: parallaxY }}
-    >
-        <div className="absolute -top-10 -right-10 w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] border border-blue-sky-bright/25 rounded-bl-full" />
-        <div className="absolute top-16 right-16 w-[30vw] h-[30vw] max-w-[320px] max-h-[320px] border border-blue-sky-bright/15 rounded-bl-full" />
-    </motion.div>
+}> = ({ children, delay, className = '' }) => (
+    <div className={`overflow-hidden ${className}`}>
+        <motion.div
+            initial={{ y: '100%', opacity: 0, filter: 'blur(8px)' }}
+            animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
+            transition={{
+                delay,
+                duration: 0.8,
+                ease: [0.22, 1, 0.36, 1],
+            }}
+        >
+            {children}
+        </motion.div>
+    </div>
 );
 
-const VLines: React.FC<{ parallaxY: any }> = ({ parallaxY }) => (
+// ─── Scroll Arrow Indicator ─────────────────────────────────────
+const ScrollArrow: React.FC = () => (
     <motion.div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full pointer-events-none opacity-15"
-        style={{ y: parallaxY }}
+        className="flex flex-col items-center gap-1.5 cursor-pointer"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2, duration: 0.6 }}
+        onClick={() => {
+            document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
+        }}
     >
-        <div className="absolute top-0 left-1/2 w-[1px] h-[350px] bg-gradient-to-b from-blue-sky-bright to-transparent rotate-[-30deg] origin-top" />
-        <div className="absolute top-0 left-1/2 w-[1px] h-[350px] bg-gradient-to-b from-blue-sky-bright to-transparent rotate-[30deg] origin-top" />
+        <span className="text-[10px] text-navy/25 tracking-[0.2em] uppercase font-medium">
+            Descubre más
+        </span>
+        <motion.div
+            className="text-blue-primary/35"
+            animate={{ y: [0, 8, 0] }}
+            transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: 'easeInOut',
+            }}
+        >
+            <ArrowDown className="w-5 h-5" />
+        </motion.div>
     </motion.div>
 );
 
@@ -139,183 +169,104 @@ const VLines: React.FC<{ parallaxY: any }> = ({ parallaxY }) => (
 const Hero: React.FC<HeroProps> = ({
     ctaHref = 'https://wa.me/5493813360714',
 }) => {
-    const sectionRef = useRef<HTMLDivElement>(null);
-
-    // ── Mouse tracking ──
-    const mouseX = useMotionValue(0);
-    const mouseY = useMotionValue(0);
-
-    const handleMouseMove = useCallback(
-        (e: React.MouseEvent) => {
-            if (!sectionRef.current) return;
-            const rect = sectionRef.current.getBoundingClientRect();
-            // Position relative to section center — so orbs orbit around center
-            mouseX.set((e.clientX - rect.left - rect.width / 2) * 0.15);
-            mouseY.set((e.clientY - rect.top - rect.height / 2) * 0.15);
-        },
-        [mouseX, mouseY]
-    );
-
-    // ── Scroll parallax ──
-    const { scrollYProgress } = useScroll({
-        target: sectionRef,
-        offset: ['start start', 'end start'],
-    });
-
-    const headlineY = useTransform(scrollYProgress, [0, 1], [0, -60]);
-    const subtitleY = useTransform(scrollYProgress, [0, 1], [0, -40]);
-    const ctaY = useTransform(scrollYProgress, [0, 1], [0, -25]);
-    const decorFastY = useTransform(scrollYProgress, [0, 1], [0, 80]);
-    const decorSlowY = useTransform(scrollYProgress, [0, 1], [0, 40]);
-    const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
-    const contentScale = useTransform(scrollYProgress, [0, 0.8], [1, 0.97]);
-
     return (
-        <div ref={sectionRef} onMouseMove={handleMouseMove}>
-            <Section
-                bg="gradient-hero"
-                className="pt-32 pb-8 md:pt-44 md:pb-16 min-h-[90vh] flex items-center"
-            >
-                {/* ── Film Grain Texture ── */}
-                <FilmGrain />
+        <section className="relative min-h-screen flex flex-col items-center justify-center pt-20 overflow-hidden">
+            {/* ── Background Layers ── */}
+            <AuroraBackground />
+            <DotMatrix />
+            <FilmGrain />
 
-                {/* ── Decorative Layer ── */}
-                <DecorativeArcs parallaxY={decorSlowY} />
-                <VLines parallaxY={decorFastY} />
+            {/* ── Content ── */}
+            <div className="relative z-10 container mx-auto px-6 text-center flex flex-col items-center">
+                {/* ── Badge ── */}
+                <RevealLine delay={0.2}>
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full
+                                     bg-blue-primary/8 border border-blue-primary/15
+                                     text-blue-primary text-xs font-semibold tracking-widest uppercase mb-6">
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-primary animate-pulse" />
+                        Inteligencia Artificial para tu negocio
+                    </span>
+                </RevealLine>
 
-                {/* ── Mouse-Tracking Glowing Orbs ── */}
-                <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-                    {/* Large primary orb — follows slowly */}
-                    <GlowingOrb
-                        mouseX={mouseX}
-                        mouseY={mouseY}
-                        stiffness={15}
-                        size="w-80 h-80 md:w-[28rem] md:h-[28rem]"
-                        color="bg-blue-primary/[0.07]"
-                        blur="blur-[80px]"
-                        offsetX={200}
-                        offsetY={-50}
-                    />
-                    {/* Secondary cyan orb — follows medium speed */}
-                    <GlowingOrb
-                        mouseX={mouseX}
-                        mouseY={mouseY}
-                        stiffness={25}
-                        size="w-64 h-64 md:w-96 md:h-96"
-                        color="bg-blue-sky-light/[0.12]"
-                        blur="blur-[60px]"
-                        offsetX={-150}
-                        offsetY={100}
-                    />
-                    {/* Small accent orb — follows fastest */}
-                    <GlowingOrb
-                        mouseX={mouseX}
-                        mouseY={mouseY}
-                        stiffness={40}
-                        size="w-48 h-48"
-                        color="bg-purple-300/[0.06]"
-                        blur="blur-[50px]"
-                        offsetX={100}
-                        offsetY={200}
-                    />
-                </div>
+                {/* ── Headline — line-by-line reveal ── */}
+                <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.08] tracking-tight text-navy max-w-4xl">
+                    <RevealLine delay={0.4}>
+                        <span>El asistente que</span>
+                    </RevealLine>
+                    <RevealLine delay={0.55}>
+                        <span className="text-blue-primary">no duerme, no se estresa</span>
+                    </RevealLine>
+                    <RevealLine delay={0.7}>
+                        <span>y nunca falla.</span>
+                    </RevealLine>
+                </h1>
 
-                {/* ── Content ── */}
+                {/* ── Decorative line ── */}
                 <motion.div
-                    className="container mx-auto px-6 text-center relative z-10"
-                    style={{ opacity: contentOpacity, scale: contentScale }}
-                >
-                    {/* ── Headline with word-by-word reveal ── */}
-                    <motion.h1
-                        className="text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.08] tracking-tight text-navy mb-6 max-w-4xl mx-auto"
-                        style={{ y: headlineY }}
-                    >
-                        <RevealText
-                            text="El asistente que no duerme, no se estresa y nunca falla."
-                            highlightFrom={3}
-                            delay={0.3}
-                        />
-                    </motion.h1>
+                    className="w-48 h-1 mx-auto mt-5 mb-5 rounded-full bg-gradient-to-r from-transparent via-blue-primary/30 to-transparent"
+                    initial={{ scaleX: 0, opacity: 0 }}
+                    animate={{ scaleX: 1, opacity: 1 }}
+                    transition={{ delay: 1.0, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                />
 
-                    {/* ── Decorative underline glow ── */}
-                    <motion.div
-                        className="w-48 h-1 mx-auto mb-8 rounded-full bg-gradient-to-r from-transparent via-blue-primary/30 to-transparent"
-                        initial={{ scaleX: 0, opacity: 0 }}
-                        animate={{ scaleX: 1, opacity: 1 }}
-                        transition={{ delay: 1.2, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                    />
-
-                    {/* ── Subtitle ── */}
-                    <motion.p
-                        className="text-lg md:text-xl text-gray-500 mb-12 max-w-2xl mx-auto leading-relaxed font-light"
-                        style={{ y: subtitleY }}
-                        initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
-                        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                        transition={{ delay: 1.0, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                    >
+                {/* ── Subtitle ── */}
+                <RevealLine delay={0.9} className="max-w-2xl">
+                    <p className="text-lg md:text-xl text-gray-500 leading-relaxed font-light mb-8">
                         Mientras vos atendés, descansás o dormís — AIDO responde, agenda
                         y organiza. Solo. Sin que tengas que hacer nada.
-                    </motion.p>
+                    </p>
+                </RevealLine>
 
-                    {/* ── CTA Area ── */}
-                    <motion.div
-                        className="flex flex-col items-center gap-5"
-                        style={{ y: ctaY }}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 1.3, duration: 0.6, ease: 'easeOut' }}
+                {/* ── CTA Buttons ── */}
+                <motion.div
+                    className="flex flex-col sm:flex-row items-center justify-center gap-5 mb-4"
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 1.1, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                >
+                    {/* Primary CTA — solid dark pill */}
+                    <motion.a
+                        href={ctaHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full
+                                   bg-navy text-white text-lg font-semibold
+                                   border border-white/10
+                                   shadow-[0_2px_20px_rgba(13,27,75,0.25)]
+                                   hover:shadow-[0_4px_30px_rgba(13,27,75,0.35)]
+                                   transition-shadow duration-300 cursor-pointer"
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
                     >
-                        {/* CTA Button with Glow Pulse */}
-                        <div className="relative">
-                            {/* Pulsing glow behind the button */}
-                            <motion.div
-                                className="absolute -inset-3 rounded-full bg-blue-primary/20 blur-xl pointer-events-none"
-                                animate={{
-                                    opacity: [0.4, 0.7, 0.4],
-                                    scale: [1, 1.08, 1],
-                                }}
-                                transition={{
-                                    duration: 3,
-                                    repeat: Infinity,
-                                    ease: 'easeInOut',
-                                }}
-                            />
-                            <Button
-                                variant="primary"
-                                size="lg"
-                                href={ctaHref}
-                                icon={<ArrowRight className="w-5 h-5" />}
-                                className="relative z-10 shadow-xl shadow-blue-primary/20"
-                            >
-                                Conocé cómo funciona
-                            </Button>
-                        </div>
+                        Conocé cómo funciona
+                        <ArrowRight className="w-5 h-5" />
+                    </motion.a>
 
-                        <motion.span
-                            className="text-sm text-gray-400 font-medium tracking-widest uppercase"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 1.6 }}
-                        >
-                            Para médicos independientes y clínicas
-                        </motion.span>
-
-                        {/* Scroll indicator */}
-                        <motion.div
-                            className="mt-6 text-blue-primary/40"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1, y: [0, 10, 0] }}
-                            transition={{
-                                opacity: { delay: 2 },
-                                y: { repeat: Infinity, duration: 2, ease: 'easeInOut', delay: 2 },
-                            }}
-                        >
-                            <ArrowDown className="w-6 h-6" />
-                        </motion.div>
-                    </motion.div>
+                    {/* Secondary CTA — minimal text link */}
+                    <motion.a
+                        href="#pricing"
+                        className="inline-flex items-center gap-1.5 text-navy/60 text-lg font-medium
+                                   hover:text-navy transition-colors duration-200 cursor-pointer"
+                        whileHover={{ x: 3 }}
+                    >
+                        Ver planes
+                        <ArrowRight className="w-4 h-4" />
+                    </motion.a>
                 </motion.div>
-            </Section>
-        </div>
+
+                {/* ── Social proof line ── */}
+                <RevealLine delay={1.3}>
+                    <span className="text-sm text-gray-400 font-medium tracking-widest uppercase">
+                        Para médicos independientes y clínicas
+                    </span>
+                </RevealLine>
+            </div>
+
+            {/* ── Scroll Arrow ── */}
+            <div className="absolute bottom-10 z-10">
+                <ScrollArrow />
+            </div>
+        </section>
     );
 };
 

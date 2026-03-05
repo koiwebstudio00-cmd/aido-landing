@@ -126,7 +126,7 @@ const Comparison: React.FC = () => {
     const aidoActive = isHovered || isInView;
 
     return (
-        <Section bg="white">
+        <Section bg="transparent">
             <div className="container mx-auto px-6 max-w-6xl">
                 {/* Header Section */}
                 <div className="text-center mb-16">

@@ -1,221 +1,151 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { X, Check, CheckCircle2, MessageSquare, Clock, Shield, type LucideIcon } from 'lucide-react';
-
+import { XCircle, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import Section from '../layout/Section';
-import TiltCard from '../ui/TiltCard';
 import FadeIn from '../ui/FadeIn';
 
 // ─── Data ───────────────────────────────────────────────────────
-interface Feature {
-    icon: LucideIcon;
-    title: string;
-    desc: string;
-    span?: 'wide' | 'tall' | 'normal';
-}
-
-const aidoFeatures: Feature[] = [
-    {
-        icon: MessageSquare,
-        title: 'Conversación natural',
-        desc: 'El paciente escribe como quiera. AIDO entiende contexto, intención y matices.',
-        span: 'wide',
-    },
-    {
-        icon: Shield,
-        title: 'Entiende cualquier consulta',
-        desc: 'Preguntas complejas, cambios de horario, múltiples temas en un mensaje.',
-        span: 'normal',
-    },
-    {
-        icon: Clock,
-        title: '24/7 sin interrupciones',
-        desc: 'De madrugada, fines de semana, feriados. Siempre respondiendo.',
-        span: 'normal',
-    },
-    {
-        icon: Check,
-        title: 'Indistinguible de un humano',
-        desc: 'El paciente no nota la diferencia. Sin menús, sin opciones numeradas.',
-        span: 'wide',
-    },
-];
-
 const botFeatures = [
-    'Menús numerados',
-    'Respuestas rígidas',
-    'Solo en horario laboral',
-    'Frustra al paciente',
+    { icon: <Clock className="w-5 h-5" />, text: 'Menús interminables' },
+    { icon: <AlertTriangle className="w-5 h-5" />, text: 'No entiende contexto' },
+    { icon: <XCircle className="w-5 h-5" />, text: 'Deriva a humanos constantemente' },
 ];
 
-// ─── Animated Icon Wrapper ──────────────────────────────────────
-const AnimatedIcon: React.FC<{
-    icon: LucideIcon;
-    index: number;
-}> = ({ icon: Icon, index }) => {
-    const hoverAnimations: Record<number, object> = {
-        0: { scale: [1, 1.15, 1], rotate: [0, -8, 8, 0] },   // MessageSquare pulses
-        1: { rotate: [0, 10, -10, 0], scale: [1, 1.1, 1] },   // Shield shakes
-        2: { rotate: [0, 360] },                                 // Clock rotates
-        3: { pathLength: [0, 1] },                               // Check draws
-    };
+const aidoFeatures = [
+    { text: 'Conversación natural' },
+    { text: 'Entiende cualquier consulta' },
+    { text: '24/7 sin interrupciones' },
+    { text: 'El paciente no nota la diferencia' },
+];
 
-    return (
-        <motion.div
-            className="w-12 h-12 rounded-xl bg-white/30 flex items-center justify-center shrink-0 group-hover:bg-white/40 transition-colors"
-            whileHover={hoverAnimations[index] || {}}
-            transition={{ duration: 0.6, ease: 'easeInOut' }}
-        >
-            <Icon className="w-5 h-5" strokeWidth={2} />
-        </motion.div>
-    );
-};
-
-// ─── Stagger Variants ───────────────────────────────────────────
+// ─── Framer Motion Variants ──────────────────────────────────────
 const containerVariants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.1, delayChildren: 0.2 } },
-};
-
-const cellVariants = {
-    hidden: { opacity: 0, y: 25, scale: 0.97 },
+    hidden: { opacity: 0 },
     visible: {
-        opacity: 1, y: 0, scale: 1,
-        transition: { type: 'spring', stiffness: 280, damping: 24 },
+        opacity: 1,
+        transition: { staggerChildren: 0.2, delayChildren: 0.1 },
     },
 };
 
-const listVariants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } },
+const itemBotVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { duration: 0.3 } },
 };
 
-const listItemVariant = {
+const itemAidoVariants = {
     hidden: { opacity: 0, x: -10 },
-    visible: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } },
+    visible: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 200, damping: 20 } },
 };
-
-// ─── Decorative V-Lines ─────────────────────────────────────────
-const DecorativeVLines: React.FC = () => (
-    <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-full h-full z-0 opacity-20">
-        <div className="absolute top-0 left-1/2 w-[1px] h-[500px] bg-gradient-to-b from-blue-300 to-transparent rotate-[-35deg] origin-top" />
-        <div className="absolute top-0 left-1/2 w-[1px] h-[500px] bg-gradient-to-b from-blue-300 to-transparent rotate-[35deg] origin-top" />
-    </div>
-);
 
 // ─── Component ──────────────────────────────────────────────────
 const Diferencial: React.FC = () => {
     return (
-        <Section bg="gradient-blue">
-            <DecorativeVLines />
+        <Section bg="transparent" bgEffect="grid" id="diferencial" className="relative overflow-hidden py-24 md:py-32">
 
-            <div className="container mx-auto px-6 relative z-10">
+            {/* Split Background */}
+            <div className="absolute inset-0 pointer-events-none z-0">
+                {/* Left Side (Bot Tradicional) */}
+                <div className="absolute top-0 bottom-0 left-0 w-full md:w-1/2 bg-gray-100" />
+                {/* Right Side (AIDO) */}
+                <div className="absolute top-0 bottom-0 right-0 w-full md:w-1/2 bg-gradient-to-br from-blue-primary/5 to-transparent" />
+            </div>
+
+            {/* Background Blob behind AIDO card */}
+            <div className="absolute top-1/2 right-[10%] -translate-y-1/2 w-[400px] h-[400px] bg-blue-primary/20 rounded-full blur-[100px] pointer-events-none z-0" />
+
+            <div className="container mx-auto px-6 relative z-10 max-w-6xl">
+
                 {/* Heading */}
-                <div className="max-w-3xl mx-auto text-center mb-16">
+                <div className="text-center mb-16 md:mb-24">
                     <FadeIn>
                         <span className="inline-block text-sm font-semibold text-blue-primary/80 tracking-widest uppercase mb-4">
                             La diferencia
                         </span>
-                        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 text-navy">
-                            No es un bot de opciones.{' '}
-                            <br className="hidden md:block" />
+                        <h2 className="text-3xl md:text-5xl lg:text-5xl font-bold mb-6 text-navy max-w-3xl mx-auto tracking-tight">
+                            No es un bot de opciones. <br className="hidden md:block" />
                             <span className="text-blue-primary">Es una conversación real.</span>
                         </h2>
-                        <p className="text-lg text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                            La mayoría de los bots te mandan un menú: "1. Sacar turno. 2.
-                            Cancelar turno." AIDO no. Entiende el mensaje de tu paciente y
-                            resuelve — igual que lo haría una recepcionista.
-                        </p>
                     </FadeIn>
                 </div>
 
-                {/* ── Bento Grid: 3+1 layout ── */}
-                <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {/* ─ Bot Tradicional (left column, spans 1) ─ */}
-                    <FadeIn delay={0.1} direction="left">
-                        <TiltCard
-                            className="h-full"
-                            bg="bg-white/60 backdrop-blur-lg"
-                            maxTilt={5}
+                {/* ── Bento Grid Comparison ── */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-16 items-stretch">
+
+                    {/* ─ LEFT: Bot Tradicional (The Problem) ─ */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: "-100px" }}
+                        className="bg-gray-50 rounded-3xl p-8 md:p-10 border border-gray-200 flex flex-col h-full shadow-sm"
+                    >
+                        <div className="mb-8">
+                            <div className="w-12 h-12 rounded-xl bg-gray-200 flex items-center justify-center mb-6">
+                                <span className="text-2xl grayscale opacity-60">🤖</span>
+                            </div>
+                            <h3 className="text-2xl font-bold text-gray-400 font-mono tracking-tight mb-2">Bot Tradicional</h3>
+                            <p className="text-gray-400 text-sm">Rígido, frustrante y obsoleto.</p>
+                        </div>
+
+                        <motion.div
+                            variants={containerVariants}
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{ once: true }}
+                            className="flex flex-col gap-6 mt-auto"
                         >
-                            <div className="flex items-center justify-between mb-6">
-                                <h3 className="text-lg font-bold text-gray-300 tracking-tight">
-                                    Bot tradicional
-                                </h3>
-                                <div className="text-gray-200 group-hover:text-red-300 transition-colors duration-300">
-                                    <X className="w-6 h-6" strokeWidth={1.5} />
-                                </div>
+                            {botFeatures.map((feature, i) => (
+                                <motion.div key={i} variants={itemBotVariants} className="flex items-center gap-4 text-gray-400">
+                                    <div className="shrink-0 text-red-400/70 p-2 bg-red-50 rounded-lg">{feature.icon}</div>
+                                    <span className="font-medium text-[15px]">{feature.text}</span>
+                                </motion.div>
+                            ))}
+                        </motion.div>
+                    </motion.div>
+
+                    {/* ─ RIGHT: AIDO (The Premium Solution) ─ */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: "-100px" }}
+                        whileHover={{ y: -5, transition: { duration: 0.3 } }}
+                        className="relative bg-blue-primary rounded-3xl p-8 md:p-12 flex flex-col h-full shadow-2xl overflow-hidden group border border-blue-400/30"
+                    >
+                        {/* Decorative internal glow / gradients matching the image */}
+                        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 rounded-full blur-[100px] -translate-y-[20%] translate-x-[20%] pointer-events-none" />
+
+                        <div className="mb-12 relative z-10 flex items-start justify-between">
+                            <div className="flex items-center gap-3">
+                                <h3 className="text-4xl font-black tracking-tight text-white m-0">AIDO</h3>
+                                <span className="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest mt-1">
+                                    IA
+                                </span>
                             </div>
 
-                            <motion.ul
-                                className="space-y-4"
-                                variants={listVariants}
-                                initial="hidden"
-                                whileInView="visible"
-                                viewport={{ once: true }}
-                            >
-                                {botFeatures.map((item, i) => (
-                                    <motion.li
-                                        key={i}
-                                        variants={listItemVariant}
-                                        className="flex items-center gap-2.5 text-gray-300 line-through decoration-gray-200 text-sm"
-                                    >
-                                        <span className="w-1.5 h-1.5 rounded-full bg-gray-200 shrink-0" />
-                                        {item}
-                                    </motion.li>
-                                ))}
-                            </motion.ul>
-                        </TiltCard>
-                    </FadeIn>
+                            {/* Top Right Check Icon */}
+                            <div className="shrink-0 flex items-center justify-center w-12 h-12 rounded-full border-[3px] border-white/20 bg-transparent">
+                                <CheckCircle2 className="w-6 h-6 text-white" />
+                            </div>
+                        </div>
 
-                    {/* ─ AIDO Features Bento (right area, spans 2 cols) ─ */}
-                    <motion.div
-                        className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4"
-                        variants={containerVariants}
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true, margin: '-60px' }}
-                    >
-                        {aidoFeatures.map((feat, idx) => (
-                            <motion.div
-                                key={idx}
-                                variants={cellVariants}
-                                className={feat.span === 'wide' ? 'sm:col-span-2' : ''}
-                            >
-                                <TiltCard
-                                    className="h-full"
-                                    bg="bg-blue-primary text-white"
-                                >
-                                    <div className="flex items-start gap-4 group">
-                                        <AnimatedIcon icon={feat.icon} index={idx} />
-                                        <div className="flex-1 min-w-0">
-                                            <h4 className="font-bold text-base mb-1">{feat.title}</h4>
-                                            <p className="text-blue-100 text-sm leading-relaxed">
-                                                {feat.desc}
-                                            </p>
-                                        </div>
+                        <motion.div
+                            variants={containerVariants}
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{ once: true }}
+                            className="flex flex-col gap-6 mt-auto relative z-10"
+                        >
+                            {aidoFeatures.map((feature, i) => (
+                                <motion.div key={i} variants={itemAidoVariants} className="flex items-center gap-4 text-white">
+                                    <div className="shrink-0 bg-white/20 text-white p-1.5 rounded-full">
+                                        <CheckCircle2 className="w-5 h-5" strokeWidth={3} />
                                     </div>
-                                </TiltCard>
-                            </motion.div>
-                        ))}
+                                    <span className="font-bold text-[17px] tracking-wide">{feature.text}</span>
+                                </motion.div>
+                            ))}
+                        </motion.div>
                     </motion.div>
-                </div>
 
-                {/* Tag cloud below */}
-                <FadeIn delay={0.5}>
-                    <div className="flex flex-wrap justify-center gap-3 mt-10 max-w-3xl mx-auto">
-                        {['WhatsApp', 'Lenguaje natural', 'Sin menús', '24/7', 'IA conversacional'].map(
-                            (tag) => (
-                                <span
-                                    key={tag}
-                                    className="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/60 text-navy/60 border border-navy/5 backdrop-blur-sm"
-                                >
-                                    {tag}
-                                </span>
-                            )
-                        )}
-                    </div>
-                </FadeIn>
+                </div>
             </div>
         </Section>
     );
